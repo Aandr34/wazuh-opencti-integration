@@ -640,7 +640,7 @@ def query_opencti(alert, url, token):
     direct_indicators = sorted(
             # Extract the indicator objects (nodes) from the indicator list in
             # the response:
-            list(map(lambda x:x['node'], response['data']['indicators']['edges'])),
+            list(map(lambda x:x['node'], (response['data']['indicators'] or {}).get('edges', []))),
             key=indicator_sort_func)
     # As opposed to indicators for observables, create an alert for every
     # indicator (limited by max_ind_alerts and the fixed limit in the query
@@ -656,7 +656,8 @@ def query_opencti(alert, url, token):
         add_context(alert, new_alert)
         new_alerts.append(remove_empties(new_alert))
 
-    for edge in response['data']['stixCyberObservables']['edges']:
+    if response['data']['stixCyberObservables'] is None: return [] 
+        for edge in response['data']['stixCyberObservables']['edges']:
         node = edge['node']
 
         # Create a list of the individual node objects in indicator edges:
